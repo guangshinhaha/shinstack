@@ -1,5 +1,6 @@
 ---
 name: refactoring
+user-invocable: false
 description: "Restructure code without changing behavior, with proof that behavior held. Use for refactors, renames, extractions and cleanups."
 ---
 

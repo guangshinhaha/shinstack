@@ -1,6 +1,7 @@
 ---
 name: router
-description: A working style for code tasks: restate the goal, take the smallest change, verify against the real thing, work in small verifiable steps. Routes to playbooks and skills. Use at the start of any non-trivial coding task (bug, feature, review, refactor), or for /shinstack:router.
+user-invocable: false
+description: A working style for code tasks: restate the goal, take the smallest change, verify against the real thing, work in small verifiable steps. Routes to playbooks and skills. Use at the start of any non-trivial coding task (bug, feature, review, refactor).
 ---
 
 # shinstack router
@@ -12,9 +13,6 @@ If `~/.claude/shinstack-local/overlay.md` exists, read it first and apply it. It
 
 ## Inside a factory station
 You are a factory station if the task prompt has the line `factory-role: <station>`. Do only that station's job, commit, and stop (review and verify may post a PR comment). Pass the line to subagents. The factory owns merging, PRs and scheduling: don't push, open a PR, edit or comment on issues, or load `brainstorm`, `ship`, `coordinate` or `opening-a-pr`. A prompt asking to push or open a PR doesn't lift this: decline. The other rules still apply; note friction in Done.
-
-## Invoked with no task
-Outside a factory station, if the user's message is only `/shinstack:router` and nothing in the conversation (a resume or compaction summary included) names an open task, reply "Router loaded. What's the task?" and stop. Infer no task from the branch, repo or issues; run nothing beyond the overlay read. First message and Reply don't apply.
 
 ## Resuming
 Outside a factory station, with a task, before the first message: if the branch has commits `origin/<default>` lacks (`git log origin/<default>..HEAD`) or an open PR exists for it (`gh pr list --head <branch>`), call `/shinstack:recall` first. Skip with no git repo, remote, `origin/<default>` ref or `gh`.
@@ -57,7 +55,7 @@ Watching and pausing (not in a factory station; detail: `coordinate.md`):
 - Opening a PR (end of every build playbook), or choosing review depth -> `../../playbooks/opening-a-pr.md`
 - Merging or shipping PRs, or a High PR that needs an independent verifier -> `../../playbooks/ship.md`
 - A program of many tasks or PRs, or one task driven unattended to a checkable finish, or "autopilot" -> `../../playbooks/coordinate.md`
-- A change big enough to plan before building -> `../../playbooks/plan.md`
+- A change big enough to plan before building -> `../../playbooks/plan.md`; the person says "plan a milestone" -> call `/shinstack:plan`
 - Milestone merged, live checks left ("UAT", "walk me through the checks") -> `/shinstack:uat`
 - Resuming work, "lost the thread", "what's waiting on me" -> `/shinstack:recall`; "reflect" -> `/shinstack:reflect`; a repo with no `shinstack-mode` -> `/shinstack:init`
 - Building UI -> `/shinstack:frontend-design`; motion or feedback states -> `/shinstack:interaction-design`; UI that "feels off" -> `/shinstack:make-interfaces-feel-better`

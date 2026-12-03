@@ -1,5 +1,6 @@
 ---
 name: investigation
+user-invocable: false
 description: "Answer a read-only 'how', 'why' or 'are we sure' question with evidence, changing nothing. Use for questions about how something works or whether a claim holds."
 ---
 

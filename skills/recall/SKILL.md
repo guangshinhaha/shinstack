@@ -1,5 +1,6 @@
 ---
 name: recall
+user-invocable: false
 description: "Re-enter work cold: rebuild context from chat history, git, PRs and issues and hand back a short brief; catch the user up on a long chat with every call waiting on them; keep the decision trail for long or unattended runs. Use for 'recall', 'catch me up', 'where did I leave off', 'I lost the thread', 'what's waiting on me', and before resuming a branch or PR."
 ---
 

@@ -1,5 +1,6 @@
 ---
 name: opening-a-pr
+user-invocable: false
 description: "Open a PR to the shinstack standard: small ordered commits, a one-minute body, real verification. Use at the end of any playbook or when asked to open a PR."
 ---
 

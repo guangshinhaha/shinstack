@@ -1,5 +1,6 @@
 ---
 name: writing
+user-invocable: false
 description: "Standard for any prose a person reads: docs, READMEs, PR titles and bodies, commit messages, issue text, replies. Picks the document mode, sets sentence rules, and cuts AI tells. Use when drafting or editing such text, or when the user says it sounds like AI."
 ---
 

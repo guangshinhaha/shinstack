@@ -1,5 +1,6 @@
 ---
 name: init
+user-invocable: false
 description: "Use when the user asks to set up, init or onboard shinstack in a repo, or a repo has no shinstack-mode declared. Writes a managed shinstack block (mode and check commands) into the repo's CLAUDE.md. Never commits or pushes."
 ---
 

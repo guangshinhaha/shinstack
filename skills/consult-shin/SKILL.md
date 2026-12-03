@@ -1,5 +1,6 @@
 ---
 name: consult-shin
+user-invocable: false
 description: "Decide a product or design call for Shin when he is away, log it, and keep going. Use when rule 3 would ask Shin a product call and he is unavailable: a factory station, a repo in auto mode, or a live chat with no reply after 60 minutes. Never for merge, deploy, shared writes, credentials or irreversible actions. Use for /consult-shin."
 ---
 

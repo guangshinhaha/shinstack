@@ -1,5 +1,6 @@
 ---
 name: reflect
+user-invocable: false
 description: "Review the current conversation for lessons and file each as a GitHub issue in the repo that owns the cause (label `friction` for shinstack). Writes no local file. Use when the user says reflect."
 ---
 

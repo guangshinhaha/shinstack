@@ -1,5 +1,6 @@
 ---
 name: correct
+user-invocable: false
 description: "Make a repeated agent mistake impossible. Use when the user gives the same instruction or correction a second time, or asks to find the mistakes agents keep repeating in a repo. Fix at the highest level that works: architecture, then types, then a lint or CI check whose error names the fix, then a test, docs last. Use for /correct."
 ---
 

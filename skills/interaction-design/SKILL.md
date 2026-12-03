@@ -1,5 +1,6 @@
 ---
 name: interaction-design
+user-invocable: false
 description: >
   Design and implement microinteractions, motion design, transitions, and user feedback
   patterns. Use when adding polish to UI interactions, implementing loading states, creating

@@ -1,5 +1,6 @@
 ---
 name: brainstorm
+user-invocable: false
 description: "Call this before answering when the user brings a new idea and hasn't settled what to build, even if you could answer directly: 'brainstorm', 'help me think', 'i'm thinking of', 'what if we', 'should we build', 'is this a good idea', or /shinstack:brainstorm. Sizes the idea as small, unclear or big, gives a position instead of a list of questions, and ends in a draft artifact or draft issues. Not for a design question inside a task already underway, a bug, or an issue or spec that is ready to build."
 ---
 
@@ -57,8 +58,8 @@ Never end on a question alone. End with a draft and one next step. Set the lengt
 | What the idea became | Draft | Next step |
 |---|---|---|
 | Something to show or send to people | A one-pager, a message or a deck outline | The user sends it |
-| One or two buildable pieces | One issue for each | `/shinstack:feature #N` |
-| Three or more independent pieces, in a known order | A parent issue with a checklist of child issues | `/shinstack:coordinate #N` |
+| One or two buildable pieces | One issue for each | `/shinstack:build #N` |
+| Three or more independent pieces, in a known order | A parent issue with a checklist of child issues | `/shinstack:go #N` |
 | Pieces that depend on each other, or an unclear order | A parent issue that lists the pieces and the open questions | `/shinstack:plan` |
 
 Each issue states its goal, what you can observe when it is done, what is out of scope, and the Decided, Assumed and Open items it depends on. The next agent can't see this chat. Each child issue must stand alone for the same reason.

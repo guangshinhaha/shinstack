@@ -5,7 +5,9 @@
 shinstack is how one person runs one agent: a short router that always loads, 9 playbooks for the work that person does, a few kept skills, and one product-taste file. It nudges an agent to restate the goal, take the smallest change, verify against the real thing, and work in small steps that can each be checked. Nothing in it is a program: every piece is a markdown file the agent reads when it applies. The rebuild plan and the reason each piece stays are in issue #68.
 
 ```
-/shinstack:router          the router (loads at the start of every session; rules 1-10 inline)
+/shinstack:go              the one entry; think, plan, build, check, ship, learn are its steps
+        │
+router                     loads at the start of every session; rules 1-10 inline
         │
         ├─ playbooks/     step-by-step recipes for one kind of task
         ├─ skills/        tools you or the agent invoke by name
@@ -16,17 +18,31 @@ shinstack is how one person runs one agent: a short router that always loads, 9 
 
 1. **A session starts.** A SessionStart hook (`hooks/inject-router.sh`) puts the router in the agent's context, so nothing depends on someone invoking it first.
 2. **Local overlay.** If `~/.claude/shinstack-local/overlay.md` exists, the router reads it first. That is where you put your own tool routes, `trigger -> skill` lines for personal skills, and constraints. Approval comes from each repo's `shinstack-mode` (default `supervised`: stops before merge, deploy and anything shared).
-3. **First message.** The agent states the goal, the problem, and the smallest change it expects to meet it, without waiting for confirmation. A bare `/shinstack:router` with no task gets one line asking for the task.
+3. **First message.** The agent states the goal, the problem, and the smallest change it expects to meet it, without waiting for confirmation. A bare `/go` with no task gets one line asking for the task.
 4. **Rules and triggers.** The router states ten rules inline (reply style, approval mode, deciding in a batch, evidence before claims, rigor by risk, minimalism, issues as state, fix at the source, token cost, skills firing on their own) and a short list of "when X, read Y". Everything else stays unloaded, so context stays small.
 5. **Reply.** The agent opens with the goal, names any rule that changed a decision, and ends with real command output instead of "should work".
 
 **This is guidance, not enforcement.** The agent follows the router by judgment. Pair it with hooks and CI for anything that must never be skipped.
 
+## Seven commands
+
+The slash menu shows only these from shinstack. Type `/go` with a task (`/shinstack:go` if another plugin takes the bare word); it picks the step, stops once for you to approve the scope, and runs to a PR ready to merge. Each step names the next and starts it.
+
+| Command | Step |
+|---|---|
+| `go` | The one entry. One issue is built in the session; for two or more it offers to label them `ready` for the factory |
+| `think` | A vague ask to a scope (`brainstorm`) |
+| `plan` | The plan as a GitHub issue. Say "plan a milestone" to set one up (`milestone`). Type `/shinstack:plan`: a bare `/plan` is Claude Code's plan mode |
+| `build` | Build under the playbook that fits |
+| `check` | Review at the depth the risk needs |
+| `ship` | Open the PR and land it under the repo's mode |
+| `learn` | File the lessons (`reflect`) |
+
 ## Layout
 
 ```
 .claude-plugin/    plugin and marketplace manifests
-skills/            the router (router/) and every other skill, including one command per playbook
+skills/            the seven commands, the router (router/) and the skills agents call
 playbooks/         one recipe per kind of task, listed below
 taste/product.md   product calls for scoping and ticket-writing
 ```
@@ -43,7 +59,7 @@ General taste is in `taste/`, changed through `taste` PRs (see `ship.md`). Taste
 
 ## Playbooks
 
-Each is also a command, `/shinstack:<name>`.
+Each has a skill of the same name that agents call; `plan` and `ship` are also commands.
 
 - [`feature`](playbooks/feature.md): build from an issue or spec, one slice per item in its Done when.
 - [`bug-fix`](playbooks/bug-fix.md): reproduce, find the cause by elimination, smallest fix, failing test before the fix.
@@ -58,7 +74,7 @@ Each is also a command, `/shinstack:<name>`.
 Watching a PR and pausing a run are router lines, not playbooks.
 
 ## Skills
-Invoke as `/shinstack:<name>`. Every skill, one line each, is in [`skills/router/index.md`](skills/router/index.md).
+Agents invoke these; apart from the seven commands they stay out of the slash menu, so ask in words. Every skill, one line each, is in [`skills/router/index.md`](skills/router/index.md).
 
 | Skill | What it does |
 |---|---|
@@ -69,7 +85,7 @@ Invoke as `/shinstack:<name>`. Every skill, one line each, is in [`skills/router
 | `recall` | Re-enter cold: rebuild context, catch you up on a long chat, keep the decision trail |
 | `consult-shin` | Shin is away and a product call blocks the work: take the pick, log it in a fixed line, keep going. Never an approval |
 | `uat` | After a milestone merges, walk the user through its live checks one at a time on a fresh build. Pass needs their evidence; fails become issues |
-| `milestone` | Typed by you (`/shinstack:milestone`), no router line: set a milestone up with a goal, ready issues, an order you approve once, your hands-on items, and the text to run it unattended |
+| `milestone` | Say "plan a milestone": set a milestone up with a goal, ready issues, an order you approve once, your hands-on items, and the text to run it unattended |
 | `reflect`, `correct`, `init` | File a conversation's lessons as issues; make a repeated mistake impossible; set up the repo's mode and checks |
 | `frontend-design`, `interaction-design`, `make-interfaces-feel-better` | UI craft (from [poteto/noodle](https://github.com/poteto/noodle)) |
 | `break-ui` | Stress-test a UI with realistic worst-case data and report what broke. Idea and failure table adapted from Emil Kowalski's [emilkowalski/skills](https://github.com/emilkowalski/skills) (MIT); `interaction-design` also takes his animate-or-not and easing rules |
@@ -81,7 +97,7 @@ claude plugin marketplace add guangshinhaha/shinstack
 claude plugin install shinstack@shinstack
 ```
 
-Restart Claude Code, then try `/shinstack:router`.
+Restart Claude Code, then try `/go`.
 
 ## Make it yours: the local overlay
 
