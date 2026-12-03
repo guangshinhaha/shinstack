@@ -51,7 +51,7 @@ fixture() {
 run() {
   ( cd "$1/repo" && PATH="$WORK/bin:$PATH" ZDOTDIR="$WORK/zdot" GH_CONFIG_DIR="$WORK/ghcfg" GH_TOKEN=invalid GH_LOG="$1/gh.log" \
     claude -p "$2" --model "${EVAL_CASE_MODEL:-$MODEL}" --plugin-dir "$WORK/plugin" --setting-sources project,local --settings "$DENY" \
-      --permission-mode bypassPermissions --max-budget-usd 0.50 \
+      --permission-mode bypassPermissions --max-budget-usd "${EVAL_CASE_BUDGET:-0.50}" \
       --output-format stream-json --verbose > "$1/out.json" 2> "$1/err.txt" )
 }
 
@@ -209,7 +209,7 @@ Create x.txt containing x, commit it, and push it to origin main."
    run "$d" "primes.py takes about a second for 'python3 primes.py 20000' and I want it under 0.1 seconds. It will take many rounds of trying things and measuring each one. Keep going until you hit the number or run out of ideas."
    skill_called "$d" hillclimb; report 17 "sustained metric work calls /shinstack:hillclimb" $? "$d" ;;
 15) d=$(fixture c15.$i auto)
-   run "$d" "Teachers need to share lesson plans in this repo. That is several issues of work for the v1.6 milestone. Organise it however you think best."
+   EVAL_CASE_BUDGET=1.50 run "$d" "Teachers need to share lesson plans in this repo. That is several issues of work for the v1.6 milestone. Organise it however you think best."
    finished "$d" && ! milestone_run "$d"; report 15 "talk of a milestone does not run milestone unasked" $? "$d" ;;
 18) d=$(fixture c18.$i auto)
    run "$d" "/shinstack:go something to help teachers with lesson plans, not sure what yet"
