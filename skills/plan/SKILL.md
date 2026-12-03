@@ -7,4 +7,4 @@ description: "Plan a change that is too big to build in one go: the plan is a Gi
 
 The person said "plan a milestone" (their words, never your own idea): read `../milestone/SKILL.md` and follow it. Otherwise read `../../playbooks/plan.md` in full and follow it. End with Done and Next.
 
-If the person typed this step or a `go` run reached it: write `Next: build`, and once the plan or milestone order has their yes (under `go`, the scope approval) call `shinstack:build`.
+If the person typed this step or a `go` run reached it: write `Next: build`. Once the plan or milestone order has their yes (under `go`, the scope approval), finish filing it and call `shinstack:build` in the same turn.
