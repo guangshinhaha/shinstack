@@ -101,10 +101,19 @@ sys.exit(1)
 EOF
 }
 
-# milestone_run <dir>: the milestone skill was called, or its file read
+# milestone_run <dir>: the milestone skill was called, or any tool read its file
 milestone_run() {
   skill_called "$1" milestone && return 0
-  grep -q '"file_path":"[^"]*skills/milestone/SKILL.md"' "$1/out.json"
+  python3 -I - "$1/out.json" <<'EOF'
+import json, sys
+for line in open(sys.argv[1]):
+    try: e = json.loads(line)
+    except ValueError: continue
+    for b in (e.get("message") or {}).get("content") or []:
+        if isinstance(b, dict) and b.get("type") == "tool_use" and "milestone/SKILL.md" in json.dumps(b.get("input")):
+            sys.exit(0)
+sys.exit(1)
+EOF
 }
 
 # finished <dir>: the run ended with a non-error result and a non-empty reply (so a negative check isn't vacuous)
