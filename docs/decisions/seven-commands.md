@@ -21,7 +21,8 @@ Claude Code 2.1.282, a probe plugin and then this checkout, loaded with `--plugi
 
 ## Costs
 - `/shinstack:router`, `/shinstack:recall`, `/shinstack:init`, `/shinstack:uat`, `/shinstack:coordinate` and the other hidden names can't be typed. Ask in words; the router's triggers route them. The router's "Invoked with no task" section is gone, and a bare `go` asks for the task.
-- A bare `/plan` is Claude Code's own plan mode. The shinstack step is `/shinstack:plan`. The other six bare words reach shinstack.
+- A headless `claude -p "/shinstack:<hidden skill>"` does nothing and still exits 0. A script that typed one must ask in words. None was found in the factory or its scheduled tasks.
+- A bare `/plan` is Claude Code's own plan mode. The shinstack step is `/shinstack:plan`. The other six bare words reach shinstack unless another plugin has the same name: factory has `build` and `plan`, and which wins a bare `/build` depends on load order. `/shinstack:build` always works.
 
 ## Rejected
 - Moving playbooks into the seven command folders: the factory reads them by path.

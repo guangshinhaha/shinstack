@@ -26,7 +26,7 @@ router                     loads at the start of every session; rules 1-10 inlin
 
 ## Seven commands
 
-The slash menu shows only these from shinstack. Type `/go` with a task; it picks the step, stops once for you to approve the scope, and runs to a PR ready to merge. Each step names the next and starts it.
+The slash menu shows only these from shinstack. Type `/go` with a task (`/shinstack:go` if another plugin takes the bare word); it picks the step, stops once for you to approve the scope, and runs to a PR ready to merge. Each step names the next and starts it.
 
 | Command | Step |
 |---|---|
