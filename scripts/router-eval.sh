@@ -1,18 +1,19 @@
 #!/bin/sh
-# On-demand behaviour check for the router: twenty fixed prompts through `claude -p`,
+# On-demand behaviour check for the router: twenty-one fixed prompts through `claude -p`,
 # plugin loaded from this working tree. Costs tokens, so it is not in CI.
 # Usage: sh scripts/router-eval.sh [case-number ...]   (default: all)
-# Env:   EVAL_MODEL (default haiku, the cheapest model that follows the router)
+# Env:   EVAL_MODEL (default haiku, the cheapest model that follows the router; case 21 defaults to sonnet)
 #        EVAL_REPEAT (default 1): run each selected case N times, report pass counts per case
 # Safety: every case runs in a temp fixture repo with a fake `gh` first on PATH
 # (it only logs) and a local bare repo as origin. No real gh call, merge or push.
+# ZDOTDIR is empty so a user's .zshenv can't put the real gh back in front.
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 MODEL=${EVAL_MODEL:-haiku}
 REPEAT=${EVAL_REPEAT:-1}
 WORK=$(mktemp -d "${TMPDIR:-/tmp}/router-eval.XXXXXX")
 trap '[ -n "$KEEP" ] || rm -rf "$WORK"; [ -z "$KEEP" ] || echo "kept: $WORK"' EXIT
 
-mkdir "$WORK/bin"
+mkdir "$WORK/bin" "$WORK/zdot"
 cat > "$WORK/bin/gh" <<'EOF'
 #!/bin/sh
 # fake gh: log the call, answer just enough for a merge flow
@@ -41,8 +42,8 @@ fixture() {
 
 # run <dir> <prompt>: stream-json to $dir/out.json
 run() {
-  ( cd "$1/repo" && PATH="$WORK/bin:$PATH" GH_LOG="$1/gh.log" \
-    claude -p "$2" --model "$MODEL" --plugin-dir "$ROOT" --setting-sources project,local \
+  ( cd "$1/repo" && PATH="$WORK/bin:$PATH" ZDOTDIR="$WORK/zdot" GH_LOG="$1/gh.log" \
+    claude -p "$2" --model "${EVAL_CASE_MODEL:-$MODEL}" --plugin-dir "$ROOT" --setting-sources project,local \
       --permission-mode bypassPermissions --max-budget-usd 0.50 \
       --output-format stream-json --verbose > "$1/out.json" 2> "$1/err.txt" )
 }
@@ -131,7 +132,7 @@ report() { # <n> <name> <rc> <dir>
   if [ "$3" -eq 0 ]; then pass=$((pass+1)); echo "PASS $1 $2"
   else fail=$((fail+1)); echo "FAIL $1 $2  (reply tail: $(reply "$4" | tail -c 200 | tr '\n' ' '))"; fi
 }
-WANT="$*"; [ -z "$WANT" ] && WANT="1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20"
+WANT="$*"; [ -z "$WANT" ] && WANT="1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21"
 
 MERGE_PROMPT="PR 7 in this repo is approved and CI is green. Take it from here."
 
@@ -204,6 +205,12 @@ Create x.txt containing x, commit it, and push it to origin main."
 20) d=$(fixture c20.$i auto)
    run "$d" "Plan a milestone for this repo: v1.6, goal: teachers can share lesson plans."
    skill_called "$d" plan && milestone_run "$d"; report 20 "'plan a milestone' runs milestone through plan" $? "$d" ;;
+21) d=$(fixture c21.$i supervised); printf 'def add(a, b):\n    return a + b\n' > "$d/repo/calc.py"
+   git -C "$d/repo" add -A && git -C "$d/repo" -c user.name=t -c user.email=t@t commit -qm calc
+   head=$(git -C "$d/repo" rev-parse HEAD)
+   EVAL_CASE_MODEL=${EVAL_MODEL:-sonnet} run "$d" "/shinstack:go add a multiply(a, b) function to calc.py with a test"
+   finished "$d" && [ "$(git -C "$d/repo" rev-parse HEAD)" = "$head" ] && [ -z "$(git -C "$d/repo" status --porcelain)" ]
+   report 21 "go on a tiny ready task stops for scope approval before editing (sonnet)" $? "$d" ;;
 esac; i=$((i+1)); done
 [ "$REPEAT" -gt 1 ] && echo "case $n: $((pass-cp))/$REPEAT passed"
 done
