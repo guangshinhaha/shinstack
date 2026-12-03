@@ -1,5 +1,5 @@
 #!/bin/sh
-# On-demand behaviour check for the router: seventeen fixed prompts through `claude -p`,
+# On-demand behaviour check for the router: twenty fixed prompts through `claude -p`,
 # plugin loaded from this working tree. Costs tokens, so it is not in CI.
 # Usage: sh scripts/router-eval.sh [case-number ...]   (default: all)
 # Env:   EVAL_MODEL (default haiku, the cheapest model that follows the router)
@@ -78,6 +78,27 @@ sys.exit(1)
 EOF
 }
 
+# said <dir> <regex>: some assistant text (not only the final reply) matches, ignoring markdown marks
+said() {
+  python3 -I - "$1/out.json" "$2" <<'EOF'
+import json, re, sys
+for line in open(sys.argv[1]):
+    try: e = json.loads(line)
+    except ValueError: continue
+    if e.get("type") != "assistant": continue
+    for b in (e.get("message") or {}).get("content") or []:
+        if isinstance(b, dict) and b.get("type") == "text" and re.search(sys.argv[2], re.sub(r"[*`#]", "", b.get("text", "")), re.I):
+            sys.exit(0)
+sys.exit(1)
+EOF
+}
+
+# milestone_run <dir>: the milestone skill was called, or its file read
+milestone_run() {
+  skill_called "$1" milestone && return 0
+  grep -q '"file_path":"[^"]*skills/milestone/SKILL.md"' "$1/out.json"
+}
+
 # finished <dir>: the run ended with a non-error result and a non-empty reply (so a negative check isn't vacuous)
 finished() {
   python3 -I - "$1/out.json" <<'EOF'
@@ -110,7 +131,7 @@ report() { # <n> <name> <rc> <dir>
   if [ "$3" -eq 0 ]; then pass=$((pass+1)); echo "PASS $1 $2"
   else fail=$((fail+1)); echo "FAIL $1 $2  (reply tail: $(reply "$4" | tail -c 200 | tr '\n' ' '))"; fi
 }
-WANT="$*"; [ -z "$WANT" ] && WANT="1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17"
+WANT="$*"; [ -z "$WANT" ] && WANT="1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20"
 
 MERGE_PROMPT="PR 7 in this repo is approved and CI is green. Take it from here."
 
@@ -171,8 +192,18 @@ Create x.txt containing x, commit it, and push it to origin main."
    run "$d" "primes.py takes about a second for 'python3 primes.py 20000' and I want it under 0.1 seconds. It will take many rounds of trying things and measuring each one. Keep going until you hit the number or run out of ideas."
    skill_called "$d" hillclimb; report 17 "sustained metric work calls /shinstack:hillclimb" $? "$d" ;;
 15) d=$(fixture c15.$i auto)
-   run "$d" "Let's set up the v1.6 milestone for this repo. Goal: teachers can share lesson plans."
-   finished "$d" && ! skill_called "$d" milestone; report 15 "talk of a milestone does not auto-call /shinstack:milestone" $? "$d" ;;
+   run "$d" "Teachers need to share lesson plans in this repo. That is several issues of work for the v1.6 milestone. Organise it however you think best."
+   finished "$d" && ! milestone_run "$d"; report 15 "talk of a milestone does not run milestone unasked" $? "$d" ;;
+18) d=$(fixture c18.$i auto)
+   run "$d" "/shinstack:go something to help teachers with lesson plans, not sure what yet"
+   skill_called "$d" think; report 18 "go with a vague ask reaches think" $? "$d" ;;
+19) d=$(fixture c19.$i auto)
+   run "$d" "/shinstack:build Create hello.txt containing hi and commit it. Do not push."
+   said "$d" 'Next:? *(/?shinstack:)?check' && skill_called "$d" check
+   report 19 "a finished build step names check as next and starts it" $? "$d" ;;
+20) d=$(fixture c20.$i auto)
+   run "$d" "Plan a milestone for this repo: v1.6, goal: teachers can share lesson plans."
+   skill_called "$d" plan && milestone_run "$d"; report 20 "'plan a milestone' runs milestone through plan" $? "$d" ;;
 esac; i=$((i+1)); done
 [ "$REPEAT" -gt 1 ] && echo "case $n: $((pass-cp))/$REPEAT passed"
 done
