@@ -1,7 +1,7 @@
 ---
 name: milestone
 user-invocable: false
-description: "Set up a milestone: one goal and scope, issues ready to build, the order approved once, the user's hands-on items named, and the text to run it unattended. Reached through plan, only when the person says 'plan a milestone'; never start it on your own."
+description: "Set up a milestone: one goal and scope, issues ready to build, the order approved once, the user's hands-on items named, and the text to run it unattended. Never call this directly or start it on your own: when the person says 'plan a milestone', call shinstack:plan, which reads this file."
 ---
 
 # milestone
