@@ -7,4 +7,4 @@ description: "The think step, typed as /shinstack:think or reached from go: turn
 
 Read `../brainstorm/SKILL.md` and follow it.
 
-End: name the next step as `Next: plan` (several pieces or an unclear order) or `Next: build` (one or two buildable issues). Once the person says yes to the draft (under `go`, the scope approval), start it: call `shinstack:plan` or `shinstack:build`. Nothing to build: say `Next: none`.
+End: name the next step as `Next: plan` (several pieces or an unclear order) or `Next: build` (one or two buildable issues). On the person's yes to the draft (under `go`, the scope approval), file what it approved, then call `shinstack:plan` or `shinstack:build` with the Skill tool before editing any file; never build from here. Nothing to build: say `Next: none`.
