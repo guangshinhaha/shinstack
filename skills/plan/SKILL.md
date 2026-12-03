@@ -1,8 +1,10 @@
 ---
 name: plan
-description: "Plan a change that is too big to build in one go: the plan is a GitHub issue, a checklist with evidence per box. Use for /shinstack:plan, 'plan this out', or a multi-PR change. Does not implement."
+description: "Plan a change that is too big to build in one go: the plan is a GitHub issue, a checklist with evidence per box. Use for /shinstack:plan, 'plan this out', a multi-PR change, or when the person says 'plan a milestone'. Does not implement."
 ---
 
 # plan
 
-Read `../../playbooks/plan.md` in full and follow it. End with Done and Next.
+The person said "plan a milestone" (their words, never your own idea): read `../milestone/SKILL.md` and follow it. Otherwise read `../../playbooks/plan.md` in full and follow it. End with Done and Next.
+
+If the person typed this step or a `go` run reached it: write `Next: build`, and once the plan or milestone order has their yes (under `go`, the scope approval) call `shinstack:build`.

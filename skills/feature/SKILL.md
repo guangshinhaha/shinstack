@@ -1,5 +1,6 @@
 ---
 name: feature
+user-invocable: false
 description: "Build an existing issue or spec one verifiable slice at a time and prove it against the real thing. Use for 'implement issue #N' or 'build this spec'."
 ---
 

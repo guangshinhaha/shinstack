@@ -1,5 +1,6 @@
 ---
 name: break-ui
+user-invocable: false
 description: "Stress-test a UI with realistic worst-case data: long and non-Latin names, missing fields, counts of 0 and 1, huge lists. Renders both datasets behind a toggle and reports what broke. Use for /shinstack:break-ui, 'stress-test this screen', 'try the worst case', or 'what edge cases break this UI'. Not for testing code logic (that is `interrogate`)."
 ---
 

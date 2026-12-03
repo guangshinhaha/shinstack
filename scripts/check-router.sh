@@ -1,5 +1,5 @@
 #!/bin/sh
-# Fails if the router points at a missing playbook, a skill is missing from the index, the hook output is too big, or plugin.json pins a version.
+# Fails if the router points at a missing playbook, a skill is missing from the index or wrongly shown in the slash menu, the hook output is too big, or plugin.json pins a version.
 cd "$(dirname "$0")/.." || exit 1
 fail=0
 for d in skills/*/; do
@@ -17,9 +17,21 @@ done
 for f in skills/*/SKILL.md; do
   awk '/^---$/{c++;next} c==1' "$f" | grep -q '^disable-model-invocation' && { echo "skill hidden from auto-invocation: $f"; fail=1; }
 done
+# the slash menu shows the seven commands only; every other skill is for agents
+for f in skills/*/SKILL.md; do
+  n=$(basename "$(dirname "$f")"); hidden=0
+  awk '/^---$/{c++;next} c==1' "$f" | grep -qx 'user-invocable: false' && hidden=1
+  case " go think plan build check ship learn " in
+    *" $n "*) [ $hidden = 0 ] || { echo "command hidden from the slash menu: $n"; fail=1; } ;;
+    *) [ $hidden = 1 ] || { echo "skill shows in the slash menu, add 'user-invocable: false': $f"; fail=1; } ;;
+  esac
+done
+for n in go think plan build check ship learn; do
+  [ -f "skills/$n/SKILL.md" ] || { echo "missing command: $n"; fail=1; }
+done
 for f in playbooks/*.md; do
   n=$(basename "$f" .md)
-  [ -f "skills/$n/SKILL.md" ] || { echo "playbook has no skill (no command): $n"; fail=1; continue; }
+  [ -f "skills/$n/SKILL.md" ] || { echo "playbook has no skill: $n"; fail=1; continue; }
   grep -q "playbooks/$n.md" "skills/$n/SKILL.md" || { echo "skill $n does not point at its playbook"; fail=1; }
 done
 awk '/^## Reply/{r=1;next} /^## /{r=0} r' skills/router/SKILL.md | grep -q 'what it achieves' || { echo "router Reply: Done must ask what the work achieves"; fail=1; }

@@ -1,5 +1,6 @@
 ---
 name: uat
+user-invocable: false
 description: "Walk the user through a merged milestone's live checks one at a time on a fresh build of main: a card per check, they answer with a screenshot or pass/fail, passes close the issue, fails become issues. Use for /shinstack:uat, 'UAT', 'milestone merged, live checks left', 'walk me through the checks'."
 ---
 

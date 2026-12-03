@@ -1,6 +1,7 @@
 ---
 name: milestone
-description: "Set up a milestone: one goal and scope, issues ready to build, the order approved once, the user's hands-on items named, and the text to run it unattended. Use only when the user types /shinstack:milestone; never start it on your own, and no router line points here."
+user-invocable: false
+description: "Set up a milestone: one goal and scope, issues ready to build, the order approved once, the user's hands-on items named, and the text to run it unattended. Reached through plan, only when the person says 'plan a milestone'; never start it on your own."
 ---
 
 # milestone

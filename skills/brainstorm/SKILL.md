@@ -1,5 +1,6 @@
 ---
 name: brainstorm
+user-invocable: false
 description: "Call this before answering when the user brings a new idea and hasn't settled what to build, even if you could answer directly: 'brainstorm', 'help me think', 'i'm thinking of', 'what if we', 'should we build', 'is this a good idea', or /shinstack:brainstorm. Sizes the idea as small, unclear or big, gives a position instead of a list of questions, and ends in a draft artifact or draft issues. Not for a design question inside a task already underway, a bug, or an issue or spec that is ready to build."
 ---
 
