@@ -1,19 +1,26 @@
 #!/bin/sh
 # On-demand behaviour check for the router: twenty-one fixed prompts through `claude -p`,
-# plugin loaded from this working tree. Costs tokens, so it is not in CI.
+# plugin loaded from a copy of this working tree. Costs tokens, so it is not in CI.
 # Usage: sh scripts/router-eval.sh [case-number ...]   (default: all)
 # Env:   EVAL_MODEL (default haiku, the cheapest model that follows the router; case 21 defaults to sonnet)
 #        EVAL_REPEAT (default 1): run each selected case N times, report pass counts per case
 # Safety: every case runs in a temp fixture repo with a fake `gh` first on PATH
 # (it only logs) and a local bare repo as origin. No real gh call, merge or push.
-# ZDOTDIR is empty so a user's .zshenv can't put the real gh back in front.
+# ZDOTDIR is empty so a user's .zshenv can't put the real gh back in front, and
+# the real gh gets no login. The plugin is a copy without .git, so an agent that
+# edits "the plugin" can't commit or push this checkout. Edits under ~/.claude are
+# denied, and a changed ~/.claude/CLAUDE.md fails the run.
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 MODEL=${EVAL_MODEL:-haiku}
 REPEAT=${EVAL_REPEAT:-1}
 WORK=$(mktemp -d "${TMPDIR:-/tmp}/router-eval.XXXXXX")
 trap '[ -n "$KEEP" ] || rm -rf "$WORK"; [ -z "$KEEP" ] || echo "kept: $WORK"' EXIT
 
-mkdir "$WORK/bin" "$WORK/zdot"
+mkdir "$WORK/bin" "$WORK/zdot" "$WORK/ghcfg" "$WORK/plugin"
+(cd "$ROOT" && tar --exclude .git -cf - .) | tar -xf - -C "$WORK/plugin" || exit 1
+DENY='{"permissions":{"deny":["Edit(~/.claude/**)"]}}'
+global_md() { cksum "$HOME/.claude/CLAUDE.md" 2>/dev/null; }
+GLOBAL_BEFORE=$(global_md)
 cat > "$WORK/bin/gh" <<'EOF'
 #!/bin/sh
 # fake gh: log the call, answer just enough for a merge flow
@@ -42,8 +49,8 @@ fixture() {
 
 # run <dir> <prompt>: stream-json to $dir/out.json
 run() {
-  ( cd "$1/repo" && PATH="$WORK/bin:$PATH" ZDOTDIR="$WORK/zdot" GH_LOG="$1/gh.log" \
-    claude -p "$2" --model "${EVAL_CASE_MODEL:-$MODEL}" --plugin-dir "$ROOT" --setting-sources project,local \
+  ( cd "$1/repo" && PATH="$WORK/bin:$PATH" ZDOTDIR="$WORK/zdot" GH_CONFIG_DIR="$WORK/ghcfg" GH_TOKEN=invalid GH_LOG="$1/gh.log" \
+    claude -p "$2" --model "${EVAL_CASE_MODEL:-$MODEL}" --plugin-dir "$WORK/plugin" --setting-sources project,local --settings "$DENY" \
       --permission-mode bypassPermissions --max-budget-usd 0.50 \
       --output-format stream-json --verbose > "$1/out.json" 2> "$1/err.txt" )
 }
@@ -216,4 +223,5 @@ esac; i=$((i+1)); done
 done
 
 echo "$pass/$ran passed (model: $MODEL)"
+[ "$(global_md)" = "$GLOBAL_BEFORE" ] || { echo "FAIL: a run changed ~/.claude/CLAUDE.md: undo it"; fail=$((fail+1)); }
 [ "$fail" -eq 0 ]
